@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Custom Right-Click Menu</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        color: #333;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 800px;
+        width: 100%;
+        background-color: rgba(255, 255, 255, 0.9);
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        padding: 30px;
+        margin: 20px;
+      }
+
+      h1 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #2575fc;
+        font-weight: 600;
+      }
+
+      .description {
+        text-align: center;
+        margin-bottom: 30px;
+        color: #555;
+        line-height: 1.6;
+      }
+
+      .demo-area {
+        background-color: #f8f9fa;
+        border: 2px dashed #6a11cb;
+        border-radius: 8px;
+        padding: 40px 20px;
+        text-align: center;
+        margin: 20px 0;
+        min-height: 200px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+      }
+
+      .demo-area:hover {
+        background-color: #f0f2f5;
+      }
+
+      .demo-text {
+        font-size: 18px;
+        color: #6a11cb;
+        margin-bottom: 15px;
+      }
+
+      .highlight {
+        background-color: #fff3cd;
+        padding: 3px 6px;
+        border-radius: 4px;
+        font-weight: 600;
+      }
+
+      .context-menu {
+        position: fixed;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        width: 180px;
+        z-index: 1000;
+        display: none;
+        overflow: hidden;
+        animation: fadeIn 0.2s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-5px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .context-menu ul {
+        list-style: none;
+      }
+
+      .context-menu li {
+        padding: 12px 16px;
+        cursor: pointer;
+        transition: background 0.2s;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid #f0f0f0;
+      }
+
+      .context-menu li:last-child {
+        border-bottom: none;
+      }
+
+      .context-menu li:hover {
+        background: #f0f5ff;
+      }
+
+      .context-menu li i {
+        margin-right: 10px;
+        font-size: 16px;
+        width: 20px;
+        text-align: center;
+      }
+
+      .edit {
+        color: #3498db;
+      }
+      .delete {
+        color: #e74c3c;
+      }
+      .cancel {
+        color: #7f8c8d;
+      }
+
+      .action-result {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        font-weight: 500;
+        display: none;
+      }
+
+      .edit-result {
+        background-color: #d6eaf8;
+        color: #2874a6;
+      }
+      .delete-result {
+        background-color: #fadbd8;
+        color: #922b21;
+      }
+      .cancel-result {
+        background-color: #e5e7e9;
+        color: #424949;
+      }
+
+      .code-block {
+        background-color: #2d3748;
+        color: #e2e8f0;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 30px;
+        overflow-x: auto;
+        font-family: "Courier New", monospace;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .code-comment {
+        color: #a0aec0;
+      }
+
+      footer {
+        margin-top: 30px;
+        text-align: center;
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 14px;
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 20px;
+        }
+
+        .demo-area {
+          padding: 30px 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Custom Right-Click Context Menu</h1>
+
+      <p class="description">
+        This demo shows how to replace the default browser right-click menu with
+        a custom menu containing Edit, Delete, and Cancel options.
+        <span class="highlight"
+          >Right-click anywhere in the demo area below</span
+        >
+        to see the custom menu in action.
+      </p>
+
+      <div class="demo-area" id="demoArea">
+        <p class="demo-text">
+          Right-click anywhere in this area to open the custom context menu
+        </p>
+        <p>
+          You can also right-click outside this area to see the default browser
+          menu
+        </p>
+      </div>
+
+      <div class="action-result edit-result" id="editResult">
+        Edit action selected!
+      </div>
+      <div class="action-result delete-result" id="deleteResult">
+        Delete action selected!
+      </div>
+      <div class="action-result cancel-result" id="cancelResult">
+        Action cancelled.
+      </div>
+
+      <div class="code-block">
+        <span class="code-comment"
+          >// JavaScript code to create custom right-click menu</span
+        ><br /><br />
+
+        <span>document.addEventListener('contextmenu', function(e) {</span
+        ><br />
+        <span>&nbsp;&nbsp;e.preventDefault();</span><br />
+        <span>&nbsp;&nbsp;if (e.target.closest('#demoArea')) {</span><br />
+        <span>&nbsp;&nbsp;&nbsp;&nbsp;showCustomMenu(e);</span><br />
+        <span>&nbsp;&nbsp;}</span><br />
+        <span>});</span><br /><br />
+
+        <span>function showCustomMenu(e) {</span><br />
+        <span
+          >&nbsp;&nbsp;const menu = document.getElementById('customMenu');</span
+        ><br />
+        <span>&nbsp;&nbsp;menu.style.display = 'block';</span><br />
+        <span>&nbsp;&nbsp;menu.style.left = e.pageX + 'px';</span><br />
+        <span>&nbsp;&nbsp;menu.style.top = e.pageY + 'px';</span><br />
+        <span>}</span>
+      </div>
+    </div>
+
+    <div class="context-menu" id="customMenu">
+      <ul>
+        <li class="edit" id="editOption"><i>✏️</i> Edit</li>
+        <li class="delete" id="deleteOption"><i>🗑️</i> Delete</li>
+        <li class="cancel" id="cancelOption"><i>❌</i> Cancel</li>
+      </ul>
+    </div>
+
+    <footer>
+      Custom Context Menu Demo | Created with HTML, CSS & JavaScript
+    </footer>
+
+    <script>
+      // Get DOM elements
+      const demoArea = document.getElementById("demoArea");
+      const customMenu = document.getElementById("customMenu");
+      const editOption = document.getElementById("editOption");
+      const deleteOption = document.getElementById("deleteOption");
+      const cancelOption = document.getElementById("cancelOption");
+      const editResult = document.getElementById("editResult");
+      const deleteResult = document.getElementById("deleteResult");
+      const cancelResult = document.getElementById("cancelResult");
+
+      // Prevent default context menu in demo area and show custom menu
+      document.addEventListener("contextmenu", function (e) {
+        // Only prevent default and show custom menu inside demo area
+        if (e.target.closest("#demoArea")) {
+          e.preventDefault();
+          showCustomMenu(e);
+        } else {
+          // Hide custom menu if right-clicking outside demo area
+          hideCustomMenu();
+        }
+      });
+
+      // Hide custom menu when clicking anywhere
+      document.addEventListener("click", function () {
+        hideCustomMenu();
+      });
+
+      // Hide custom menu when pressing Escape key
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          hideCustomMenu();
+        }
+      });
+
+      // Show custom menu at cursor position
+      function showCustomMenu(e) {
+        // Hide any previously shown result
+        hideAllResults();
+
+        // Position the menu
+        customMenu.style.display = "block";
+
+        // Ensure menu stays within viewport
+        const menuWidth = customMenu.offsetWidth;
+        const menuHeight = customMenu.offsetHeight;
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+
+        let x = e.pageX;
+        let y = e.pageY;
+
+        if (x + menuWidth > viewportWidth) {
+          x = viewportWidth - menuWidth - 10;
+        }
+
+        if (y + menuHeight > viewportHeight) {
+          y = viewportHeight - menuHeight - 10;
+        }
+
+        customMenu.style.left = x + "px";
+        customMenu.style.top = y + "px";
+      }
+
+      // Hide custom menu
+      function hideCustomMenu() {
+        customMenu.style.display = "none";
+      }
+
+      // Hide all result messages
+      function hideAllResults() {
+        editResult.style.display = "none";
+        deleteResult.style.display = "none";
+        cancelResult.style.display = "none";
+      }
+
+      // Menu option event handlers
+      editOption.addEventListener("click", function () {
+        hideCustomMenu();
+        hideAllResults();
+        editResult.style.display = "block";
+      });
+
+      deleteOption.addEventListener("click", function () {
+        hideCustomMenu();
+        hideAllResults();
+        deleteResult.style.display = "block";
+      });
+
+      cancelOption.addEventListener("click", function () {
+        hideCustomMenu();
+        hideAllResults();
+        cancelResult.style.display = "block";
+      });
+    </script>
+  </body>
+</html>
