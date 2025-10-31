@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Custom Right-Click Menu</title>
+    <title>Responsive Context Menu</title>
     <style>
       * {
         margin: 0;
@@ -21,12 +21,13 @@
         align-items: center;
         justify-content: center;
         padding: 20px;
+        line-height: 1.6;
       }
 
       .container {
         max-width: 800px;
         width: 100%;
-        background-color: rgba(255, 255, 255, 0.9);
+        background-color: rgba(255, 255, 255, 0.95);
         border-radius: 12px;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
         padding: 30px;
@@ -44,7 +45,14 @@
         text-align: center;
         margin-bottom: 30px;
         color: #555;
-        line-height: 1.6;
+      }
+
+      .instructions {
+        background-color: #f8f9fa;
+        border-left: 4px solid #2575fc;
+        padding: 15px;
+        margin: 20px 0;
+        border-radius: 0 8px 8px 0;
       }
 
       .demo-area {
@@ -60,6 +68,10 @@
         align-items: center;
         justify-content: center;
         transition: all 0.3s ease;
+        position: relative;
+        touch-action: manipulation;
+        -webkit-user-select: none;
+        user-select: none;
       }
 
       .demo-area:hover {
@@ -74,6 +86,13 @@
 
       .highlight {
         background-color: #fff3cd;
+        padding: 3px 6px;
+        border-radius: 4px;
+        font-weight: 600;
+      }
+
+      .mobile-highlight {
+        background-color: #d1ecf1;
         padding: 3px 6px;
         border-radius: 4px;
         font-weight: 600;
@@ -185,6 +204,16 @@
         font-size: 14px;
       }
 
+      .long-press-indicator {
+        position: absolute;
+        bottom: 10px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 14px;
+        color: #6c757d;
+      }
+
       @media (max-width: 600px) {
         .container {
           padding: 20px;
@@ -193,30 +222,61 @@
         .demo-area {
           padding: 30px 15px;
         }
+
+        .context-menu {
+          width: 160px;
+        }
+
+        .demo-text {
+          font-size: 16px;
+        }
+      }
+
+      /* Long press animation for mobile */
+      .long-press-effect {
+        position: absolute;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(106, 17, 203, 0.2);
+        transform: translate(-50%, -50%);
+        animation: pulse 1s forwards;
+        pointer-events: none;
+      }
+
+      @keyframes pulse {
+        to {
+          width: 100px;
+          height: 100px;
+          opacity: 0;
+        }
       }
     </style>
   </head>
   <body>
     <div class="container">
-      <h1>Custom Right-Click Context Menu</h1>
+      <h1>Responsive Context Menu</h1>
 
       <p class="description">
-        This demo shows how to replace the default browser right-click menu with
-        a custom menu containing Edit, Delete, and Cancel options.
-        <span class="highlight"
-          >Right-click anywhere in the demo area below</span
-        >
-        to see the custom menu in action.
+        This custom context menu works on both desktop and mobile devices.
       </p>
+
+      <div class="instructions">
+        <p>
+          <span class="highlight">Desktop:</span> Right-click to open the
+          context menu
+        </p>
+        <p>
+          <span class="mobile-highlight">Mobile:</span> Long press (tap and
+          hold) to open the context menu
+        </p>
+      </div>
 
       <div class="demo-area" id="demoArea">
         <p class="demo-text">
-          Right-click anywhere in this area to open the custom context menu
+          Interact with this area to open the custom context menu
         </p>
-        <p>
-          You can also right-click outside this area to see the default browser
-          menu
-        </p>
+        <div class="long-press-indicator">Long press on mobile</div>
       </div>
 
       <div class="action-result edit-result" id="editResult">
@@ -231,25 +291,29 @@
 
       <div class="code-block">
         <span class="code-comment"
-          >// JavaScript code to create custom right-click menu</span
+          >// JavaScript for responsive context menu</span
         ><br /><br />
 
+        <span>// Handle right-click (desktop)</span><br />
         <span>document.addEventListener('contextmenu', function(e) {</span
         ><br />
-        <span>&nbsp;&nbsp;e.preventDefault();</span><br />
         <span>&nbsp;&nbsp;if (e.target.closest('#demoArea')) {</span><br />
+        <span>&nbsp;&nbsp;&nbsp;&nbsp;e.preventDefault();</span><br />
         <span>&nbsp;&nbsp;&nbsp;&nbsp;showCustomMenu(e);</span><br />
         <span>&nbsp;&nbsp;}</span><br />
         <span>});</span><br /><br />
 
-        <span>function showCustomMenu(e) {</span><br />
-        <span
-          >&nbsp;&nbsp;const menu = document.getElementById('customMenu');</span
-        ><br />
-        <span>&nbsp;&nbsp;menu.style.display = 'block';</span><br />
-        <span>&nbsp;&nbsp;menu.style.left = e.pageX + 'px';</span><br />
-        <span>&nbsp;&nbsp;menu.style.top = e.pageY + 'px';</span><br />
-        <span>}</span>
+        <span>// Handle long press (mobile)</span><br />
+        <span>let pressTimer;</span><br />
+        <span>demoArea.addEventListener('touchstart', function(e) {</span><br />
+        <span>&nbsp;&nbsp;pressTimer = setTimeout(function() {</span><br />
+        <span>&nbsp;&nbsp;&nbsp;&nbsp;showCustomMenu(e.touches[0]);</span><br />
+        <span>&nbsp;&nbsp;}, 500); // 500ms delay</span><br />
+        <span>});</span><br /><br />
+
+        <span>demoArea.addEventListener('touchend', function() {</span><br />
+        <span>&nbsp;&nbsp;clearTimeout(pressTimer);</span><br />
+        <span>});</span>
       </div>
     </div>
 
@@ -261,9 +325,7 @@
       </ul>
     </div>
 
-    <footer>
-      Custom Context Menu Demo | Created with HTML, CSS & JavaScript
-    </footer>
+    <footer>Responsive Context Menu Demo | Works on Desktop & Mobile</footer>
 
     <script>
       // Get DOM elements
@@ -276,16 +338,55 @@
       const deleteResult = document.getElementById("deleteResult");
       const cancelResult = document.getElementById("cancelResult");
 
-      // Prevent default context menu in demo area and show custom menu
+      // Variables for long press detection
+      let pressTimer;
+      let longPressActive = false;
+
+      // Prevent default context menu in demo area and show custom menu (Desktop)
       document.addEventListener("contextmenu", function (e) {
-        // Only prevent default and show custom menu inside demo area
         if (e.target.closest("#demoArea")) {
           e.preventDefault();
           showCustomMenu(e);
         } else {
-          // Hide custom menu if right-clicking outside demo area
           hideCustomMenu();
         }
+      });
+
+      // Long press detection (Mobile)
+      demoArea.addEventListener("touchstart", function (e) {
+        // Prevent context menu on mobile
+        e.preventDefault();
+
+        longPressActive = false;
+        pressTimer = setTimeout(function () {
+          longPressActive = true;
+          showCustomMenu(e.touches[0]);
+
+          // Add visual feedback for long press
+          const effect = document.createElement("div");
+          effect.className = "long-press-effect";
+          effect.style.left = e.touches[0].pageX + "px";
+          effect.style.top = e.touches[0].pageY + "px";
+          document.body.appendChild(effect);
+
+          setTimeout(function () {
+            document.body.removeChild(effect);
+          }, 1000);
+        }, 500); // 500ms delay for long press
+      });
+
+      demoArea.addEventListener("touchend", function (e) {
+        clearTimeout(pressTimer);
+
+        // Prevent click event if it was a long press
+        if (longPressActive) {
+          e.preventDefault();
+        }
+      });
+
+      demoArea.addEventListener("touchmove", function () {
+        clearTimeout(pressTimer);
+        longPressActive = false;
       });
 
       // Hide custom menu when clicking anywhere
@@ -314,15 +415,21 @@
         const viewportWidth = window.innerWidth;
         const viewportHeight = window.innerHeight;
 
-        let x = e.pageX;
-        let y = e.pageY;
+        let x = e.pageX || e.clientX;
+        let y = e.pageY || e.clientY;
 
-        if (x + menuWidth > viewportWidth) {
-          x = viewportWidth - menuWidth - 10;
+        // Adjust for scroll position
+        if (e.pageX === undefined) {
+          x += window.scrollX;
+          y += window.scrollY;
         }
 
-        if (y + menuHeight > viewportHeight) {
-          y = viewportHeight - menuHeight - 10;
+        if (x + menuWidth > viewportWidth + window.scrollX) {
+          x = viewportWidth + window.scrollX - menuWidth - 10;
+        }
+
+        if (y + menuHeight > viewportHeight + window.scrollY) {
+          y = viewportHeight + window.scrollY - menuHeight - 10;
         }
 
         customMenu.style.left = x + "px";
@@ -359,6 +466,20 @@
         hideAllResults();
         cancelResult.style.display = "block";
       });
+
+      // Prevent zoom on double-tap for better mobile experience
+      document.addEventListener(
+        "touchend",
+        function (e) {
+          if (e.touches && e.touches.length < 2) {
+            return;
+          }
+
+          e.preventDefault();
+          e.stopPropagation();
+        },
+        { passive: false }
+      );
     </script>
   </body>
 </html>
