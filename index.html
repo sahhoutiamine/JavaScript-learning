@@ -255,23 +255,6 @@
   </head>
   <body>
     <div class="container">
-      <h1>Responsive Context Menu</h1>
-
-      <p class="description">
-        This custom context menu works on both desktop and mobile devices.
-      </p>
-
-      <div class="instructions">
-        <p>
-          <span class="highlight">Desktop:</span> Right-click to open the
-          context menu
-        </p>
-        <p>
-          <span class="mobile-highlight">Mobile:</span> Long press (tap and
-          hold) to open the context menu
-        </p>
-      </div>
-
       <div class="demo-area" id="demoArea">
         <p class="demo-text">
           Interact with this area to open the custom context menu
@@ -287,33 +270,6 @@
       </div>
       <div class="action-result cancel-result" id="cancelResult">
         Action cancelled.
-      </div>
-
-      <div class="code-block">
-        <span class="code-comment"
-          >// JavaScript for responsive context menu</span
-        ><br /><br />
-
-        <span>// Handle right-click (desktop)</span><br />
-        <span>document.addEventListener('contextmenu', function(e) {</span
-        ><br />
-        <span>&nbsp;&nbsp;if (e.target.closest('#demoArea')) {</span><br />
-        <span>&nbsp;&nbsp;&nbsp;&nbsp;e.preventDefault();</span><br />
-        <span>&nbsp;&nbsp;&nbsp;&nbsp;showCustomMenu(e);</span><br />
-        <span>&nbsp;&nbsp;}</span><br />
-        <span>});</span><br /><br />
-
-        <span>// Handle long press (mobile)</span><br />
-        <span>let pressTimer;</span><br />
-        <span>demoArea.addEventListener('touchstart', function(e) {</span><br />
-        <span>&nbsp;&nbsp;pressTimer = setTimeout(function() {</span><br />
-        <span>&nbsp;&nbsp;&nbsp;&nbsp;showCustomMenu(e.touches[0]);</span><br />
-        <span>&nbsp;&nbsp;}, 500); // 500ms delay</span><br />
-        <span>});</span><br /><br />
-
-        <span>demoArea.addEventListener('touchend', function() {</span><br />
-        <span>&nbsp;&nbsp;clearTimeout(pressTimer);</span><br />
-        <span>});</span>
       </div>
     </div>
 
